@@ -1,0 +1,68 @@
+---
+- name: Create Forgejo data directory
+  ansible.builtin.file:
+    path: "{{ forgejo__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: forgejo__enabled
+
+- name: Wait for PostgreSQL container to start and accept connections
+  ansible.builtin.wait_for:
+    host: localhost
+    port: 5432
+    delay: 5
+    timeout: 60
+    state: started
+  when: forgejo__enabled
+
+- name: Create PostgreSQL user for Forgejo (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE USER {{ forgejo__db_user }} WITH PASSWORD '{{ forgejo__db_password }}' CREATEDB;"
+  register: db_user_creation
+  failed_when: db_user_creation.rc != 0 and 'already exists' not in db_user_creation.stderr
+  changed_when: db_user_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: forgejo__enabled
+
+- name: Create PostgreSQL database for Forgejo (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE DATABASE {{ forgejo__db_name }} OWNER {{ forgejo__db_user }} ENCODING 'UTF8';"
+  register: db_db_creation
+  failed_when: db_db_creation.rc != 0 and 'already exists' not in db_db_creation.stderr
+  changed_when: db_db_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: forgejo__enabled
+
+- name: Deploy Forgejo systemd service
+  ansible.builtin.template:
+    src: systemd_podman_forgejo.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/forgejo.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: forgejo__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: forgejo__enabled
+
+- name: Enable and start Forgejo service
+  ansible.builtin.systemd:
+    name: forgejo
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: forgejo__enabled

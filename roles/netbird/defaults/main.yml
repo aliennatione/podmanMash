@@ -1,0 +1,14 @@
+---
+netbird__enabled: true
+netbird_management__docker_image: "docker.io/netbirdio/management:latest"
+netbird_signal__docker_image: "docker.io/netbirdio/signal:latest"
+netbird_coturn__docker_image: "docker.io/coturn/coturn:latest"
+netbird__data_dir: "/home/{{ ansible_user }}/netbird"
+netbird__db_user: "{{ vault_netbird_db_user }}"
+netbird__db_password: "{{ vault_netbird_db_password }}"
+netbird__db_name: "{{ vault_netbird_db_name }}"
+netbird__setup_key: "{{ vault_netbird_setup_key }}"
+netbird__management_secret: "{{ vault_netbird_management_secret }}"
+netbird__hostname: "netbird.{{ mash_base_hostname }}"
+netbird_management__port: 8080
+netbird_signal__port: 10000

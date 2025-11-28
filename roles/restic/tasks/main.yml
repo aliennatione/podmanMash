@@ -1,0 +1,64 @@
+---
+- name: Create Restic config directory
+  ansible.builtin.file:
+    path: "{{ restic__config_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0700'
+  when: restic__enabled
+
+- name: Deploy Restic environment file
+  ansible.builtin.template:
+    src: restic.env.j2
+    dest: "{{ restic__config_dir }}/restic.env"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0600'
+  when: restic__enabled
+
+- name: Deploy Restic backup script
+  ansible.builtin.template:
+    src: restic-backup.sh.j2
+    dest: "{{ restic__config_dir }}/restic-backup.sh"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0700'
+  when: restic__enabled
+
+- name: Deploy Restic systemd service
+  ansible.builtin.template:
+    src: systemd_restic_backup.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/restic-backup.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: restic__enabled
+
+- name: Deploy Restic systemd timer
+  ansible.builtin.template:
+    src: systemd_restic_backup.timer.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/restic-backup.timer"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: restic__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: restic__enabled
+
+- name: Enable and start Restic backup timer
+  ansible.builtin.systemd:
+    name: restic-backup.timer
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: restic__enabled

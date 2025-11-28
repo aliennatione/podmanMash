@@ -1,0 +1,29 @@
+[Unit]
+Description=Homer Dashboard Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop homepage
+ExecStartPre=-/usr/bin/podman rm homepage
+
+ExecStart=/usr/bin/podman run \
+  --name homepage \
+  --cidfile=%t/%n.cid \
+  -v {{ homepage__config_dir }}/assets:/www/assets:z \
+  --network host \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.homepage.rule=Host(`{{ homepage__hostname }}`)' \
+  --label 'traefik.http.routers.homepage.entrypoints=websecure' \
+  --label 'traefik.http.routers.homepage.service=homepage' \
+  --label 'traefik.http.services.homepage.loadbalancer.server.port=8080' \
+  --security-opt label=disable \
+  {{ homepage__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

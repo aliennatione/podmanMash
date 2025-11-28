@@ -1,0 +1,6 @@
+---
+postgresql_podman__enabled: true
+postgresql_podman__docker_image: "docker.io/library/postgres:16-alpine"
+postgresql_podman__port: 5432
+postgresql_podman__data_dir: "/home/{{ ansible_user }}/postgresql"
+postgresql_podman__root_password: "{{ vault_postgresql_podman_root_password }}"

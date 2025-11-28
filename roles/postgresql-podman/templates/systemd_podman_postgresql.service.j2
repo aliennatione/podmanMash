@@ -1,0 +1,26 @@
+[Unit]
+Description=PostgreSQL Database Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop postgresql
+ExecStartPre=-/usr/bin/podman rm postgresql
+
+ExecStart=/usr/bin/podman run \
+  --name postgresql \
+  --cidfile=%t/%n.cid \
+  -e POSTGRES_PASSWORD={{ postgresql_podman__root_password }} \
+  -v {{ postgresql_podman__data_dir }}:/var/lib/postgresql/data:z \
+  --network host \
+  --security-opt label=disable \
+  {{ postgresql_podman__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

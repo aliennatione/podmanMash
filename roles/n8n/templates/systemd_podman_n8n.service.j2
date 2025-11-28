@@ -1,0 +1,30 @@
+[Unit]
+Description=N8N Workflow Automation Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop n8n
+ExecStartPre=-/usr/bin/podman rm n8n
+
+ExecStart=/usr/bin/podman run \
+  --name n8n \
+  --cidfile=%t/%n.cid \
+  -v {{ n8n__data_dir }}:/home/node/.n8n:z \
+  --env-file {{ n8n__data_dir }}/n8n.env \
+  --network host \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.n8n.rule=Host(`{{ n8n__hostname }}`)' \
+  --label 'traefik.http.routers.n8n.entrypoints=websecure' \
+  --label 'traefik.http.routers.n8n.service=n8n' \
+  --label 'traefik.http.services.n8n.loadbalancer.server.port={{ n8n__port }}' \
+  --security-opt label=disable \
+  {{ n8n__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

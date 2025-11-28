@@ -1,0 +1,27 @@
+---
+- name: Ensure GUI apps directory exists
+  file:
+    path: "{{ mash_data_dir }}/gui-apps/{{ item.name }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ mash_gui_apps | default(gui_apps_list) }}"
+  when: gui_apps__enabled | bool
+
+- name: Create systemd service for GUI apps
+  template:
+    src: systemd_podman_gui_app.service.j2
+    dest: "{{ ansible_user_dir }}/.config/systemd/user/gui-app-{{ item.name }}.service"
+    mode: '0644'
+  loop: "{{ mash_gui_apps | default(gui_apps_list) }}"
+  when: gui_apps__enabled | bool
+  notify: Restart GUI apps
+
+- name: Enable and start GUI apps
+  systemd:
+    name: "gui-app-{{ item.name }}.service"
+    state: started
+    enabled: yes
+    scope: user
+    daemon_reload: yes
+  loop: "{{ mash_gui_apps | default(gui_apps_list) }}"
+  when: gui_apps__enabled | bool

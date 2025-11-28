@@ -1,0 +1,28 @@
+[Unit]
+Description=cAdvisor Container Metrics (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop cadvisor
+ExecStartPre=-/usr/bin/podman rm cadvisor
+
+ExecStart=/usr/bin/podman run \
+  --name cadvisor \
+  --cidfile=%t/%n.cid \
+  --network host \
+  --privileged \
+  -v /:/rootfs:ro \
+  -v /var/run:/var/run:ro \
+  -v /sys:/sys:ro \
+  -v /var/lib/containers:/var/lib/containers:ro \
+  --security-opt label=disable \
+  {{ cadvisor__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

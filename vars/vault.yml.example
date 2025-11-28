@@ -1,0 +1,69 @@
+---
+# MASH Podman Edition - Vault Variables Example
+# Copia questo file in vault.yml e cripta con: ansible-vault encrypt vars/vault.yml
+
+# PostgreSQL
+vault_postgresql_podman_root_password: "CHANGE_ME_STRONG_PASSWORD"
+
+# Vaultwarden
+vault_vaultwarden_admin_token: "CHANGE_ME_ADMIN_TOKEN"
+
+# Codium Server
+vault_codium_server_password: "CHANGE_ME_PASSWORD"
+
+# Forgejo
+vault_forgejo_db_user: "forgejo"
+vault_forgejo_db_password: "CHANGE_ME_PASSWORD"
+vault_forgejo_db_name: "forgejo"
+vault_forgejo_admin_user: "admin"
+vault_forgejo_admin_password: "CHANGE_ME_PASSWORD"
+vault_forgejo_admin_email: "admin@example.com"
+
+# Semaphore
+vault_semaphore_db_user: "semaphore"
+vault_semaphore_db_password: "CHANGE_ME_PASSWORD"
+vault_semaphore_db_name: "semaphore"
+vault_semaphore_admin_user: "admin"
+vault_semaphore_admin_password: "CHANGE_ME_PASSWORD"
+vault_semaphore_admin_email: "admin@example.com"
+vault_semaphore_access_key_encryption: "CHANGE_ME_32_CHAR_KEY"
+
+# N8N
+vault_n8n_db_user: "n8n"
+vault_n8n_db_password: "CHANGE_ME_PASSWORD"
+vault_n8n_db_name: "n8n"
+vault_n8n_encryption_key: "CHANGE_ME_32_CHAR_ENCRYPTION_KEY"
+
+# Netbird
+vault_netbird_db_user: "netbird"
+vault_netbird_db_password: "CHANGE_ME_PASSWORD"
+vault_netbird_db_name: "netbird"
+vault_netbird_setup_key: "CHANGE_ME_SETUP_KEY"
+vault_netbird_management_secret: "CHANGE_ME_SECRET"
+
+# Authelia
+vault_authelia_db_user: "authelia"
+vault_authelia_db_password: "CHANGE_ME_PASSWORD"
+vault_authelia_db_name: "authelia"
+vault_authelia_jwt_secret: "CHANGE_ME_JWT_SECRET"
+vault_authelia_session_secret: "CHANGE_ME_SESSION_SECRET"
+vault_authelia_storage_encryption_key: "CHANGE_ME_ENCRYPTION_KEY"
+
+# Vikunja
+vault_vikunja_db_user: "vikunja"
+vault_vikunja_db_password: "CHANGE_ME_PASSWORD"
+vault_vikunja_db_name: "vikunja"
+vault_vikunja_jwt_secret: "CHANGE_ME_JWT_SECRET"
+
+# MinIO
+vault_minio_server_access_key: "CHANGE_ME_ACCESS_KEY"
+vault_minio_server_secret_key: "CHANGE_ME_SECRET_KEY"
+
+# Restic
+vault_restic_repository_password: "CHANGE_ME_RESTIC_PASSWORD"
+
+# Monitoring
+vault_grafana_admin_password: "CHANGE_ME_PASSWORD"
+
+# GUI Apps (KasmVNC)
+vault_gui_apps_password: "CHANGE_ME_PASSWORD"

@@ -1,0 +1,12 @@
+---
+authelia__enabled: true
+authelia__docker_image: "docker.io/authelia/authelia:latest"
+authelia__data_dir: "/home/{{ ansible_user }}/authelia"
+authelia__db_user: "{{ vault_authelia_db_user }}"
+authelia__db_password: "{{ vault_authelia_db_password }}"
+authelia__db_name: "{{ vault_authelia_db_name }}"
+authelia__jwt_secret: "{{ vault_authelia_jwt_secret }}"
+authelia__session_secret: "{{ vault_authelia_session_secret }}"
+authelia__storage_encryption_key: "{{ vault_authelia_storage_encryption_key }}"
+authelia__hostname: "auth.{{ mash_base_hostname }}"
+authelia__port: 9091

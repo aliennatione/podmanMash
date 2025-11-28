@@ -1,0 +1,53 @@
+#!/bin/bash
+# Restic Backup Script for MASH Podman Edition
+set -e
+
+# Source environment variables
+source {{ restic__config_dir }}/restic.env
+
+# Initialize repository if it doesn't exist
+/usr/bin/podman run --rm \
+  --network host \
+  --env-file {{ restic__config_dir }}/restic.env \
+  {{ restic__docker_image }} \
+  snapshots &>/dev/null || \
+/usr/bin/podman run --rm \
+  --network host \
+  --env-file {{ restic__config_dir }}/restic.env \
+  {{ restic__docker_image }} \
+  init
+
+# Run backup
+/usr/bin/podman run --rm \
+  --network host \
+  --security-opt label=disable \
+  --env-file {{ restic__config_dir }}/restic.env \
+  -v /home/{{ ansible_user }}/vaultwarden:/backup/vaultwarden:ro,z \
+  -v /home/{{ ansible_user }}/forgejo:/backup/forgejo:ro,z \
+  -v /home/{{ ansible_user }}/n8n:/backup/n8n:ro,z \
+  -v /home/{{ ansible_user }}/vikunja:/backup/vikunja:ro,z \
+  -v /home/{{ ansible_user }}/codium-data:/backup/codium-data:ro,z \
+  -v /home/{{ ansible_user }}/postgresql:/backup/postgresql:ro,z \
+  {{ restic__docker_image }} \
+  backup \
+    /backup/vaultwarden \
+    /backup/forgejo \
+    /backup/n8n \
+    /backup/vikunja \
+    /backup/codium-data \
+    /backup/postgresql \
+    --tag 'mash-daily' \
+    --host '{{ ansible_hostname }}'
+
+# Forget old snapshots and prune
+/usr/bin/podman run --rm \
+  --network host \
+  --env-file {{ restic__config_dir }}/restic.env \
+  {{ restic__docker_image }} \
+  forget \
+    --keep-daily {{ restic__retention_days }} \
+    --keep-weekly {{ restic__retention_weeks }} \
+    --keep-monthly {{ restic__retention_months }} \
+    --prune
+
+echo "Backup completed successfully at $(date)"

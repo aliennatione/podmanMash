@@ -1,0 +1,27 @@
+[Unit]
+Description=Traefik Reverse Proxy Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop traefik
+ExecStartPre=-/usr/bin/podman rm traefik
+
+ExecStart=/usr/bin/podman run \
+  --name traefik \
+  --cidfile=%t/%n.cid \
+  --network host \
+  --security-opt label=disable \
+  -v {{ traefik_base__config_dir }}/traefik.yml:/etc/traefik/traefik.yml:ro,z \
+  -v {{ traefik_base__config_dir }}/dynamic_conf.yml:/etc/traefik/dynamic_conf.yml:ro,z \
+  -v {{ traefik_base__config_dir }}/acme.json:/etc/traefik/acme.json:z \
+  -v /run/user/{{ ansible_user_uid.stdout }}/podman/podman.sock:/run/user/{{ ansible_user_uid.stdout }}/podman/podman.sock:z \
+  {{ traefik_base__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

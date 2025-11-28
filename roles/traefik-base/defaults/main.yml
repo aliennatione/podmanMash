@@ -1,0 +1,11 @@
+---
+traefik_base__enabled: true
+traefik_base__docker_image: "docker.io/library/traefik:v2.10"
+traefik_base__config_dir: "/home/{{ ansible_user }}/traefik"
+traefik_base__acme_email: "admin@{{ mash_base_hostname }}"
+traefik_base__acme_staging: true # Set to false for production
+traefik_base__dashboard_enabled: true
+traefik_base__dashboard_hostname: "traefik.{{ mash_base_hostname }}"
+traefik_base__http_port: 80
+traefik_base__https_port: 443
+traefik_base__dashboard_port: 8080

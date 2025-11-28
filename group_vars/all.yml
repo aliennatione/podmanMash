@@ -1,0 +1,63 @@
+---
+# MASH Podman Edition - Global Variables
+# Variabili non segrete condivise tra tutti i ruoli
+
+# Hostname base per tutti i servizi
+mash_base_hostname: "example.com"
+
+# Utente Ansible (verrà utilizzato per eseguire i container rootless)
+# Questo valore viene automaticamente rilevato da Ansible
+# ansible_user: "mash"
+
+# Timezone
+mash_timezone: "Europe/Rome"
+common_timezone: "{{ mash_timezone }}"
+
+# Directory dati persistenti (Base path per i volumi)
+mash_data_dir: "/home/{{ ansible_user }}/mash_data"
+
+# Abilita/Disabilita servizi specifici
+# Impostare a false per disabilitare un servizio
+common__enabled: true
+traefik_base__enabled: true
+postgresql_podman__enabled: true
+homepage__enabled: true
+semaphore__enabled: true
+vaultwarden__enabled: true
+codium_server__enabled: true
+forgejo__enabled: true
+n8n__enabled: true
+netbird__enabled: true
+authelia__enabled: true
+vikunja__enabled: true
+minio_server__enabled: true
+restic__enabled: true
+monitoring__enabled: true
+gui_apps__enabled: true
+
+# GUI Apps Configuration (KasmVNC)
+# Definire qui le applicazioni desktop da deployare
+mash_gui_apps:
+  # 1. Standard: Debian Desktop (User Friendly)
+  - name: "desktop"
+    image: "kasmweb/debian-bookworm-desktop:1.14.0"
+    port: 6901
+    vpn_only: true
+    shm_size: "1g"
+    description: "Debian Desktop (Standard)"
+
+  # 2. Flex: Arch Linux (Community Favorite)
+  - name: "arch"
+    image: "kasmweb/arch-linux-desktop:1.14.0"
+    port: 6903
+    vpn_only: false
+    shm_size: "512m"
+    description: "Arch Linux (I use Arch btw)"
+
+  # 3. Minimal: Alpine Linux (Lightweight)
+  - name: "alpine"
+    image: "kasmweb/alpine-3-desktop:1.14.0"
+    port: 6904
+    vpn_only: false
+    shm_size: "256m"
+    description: "Alpine Linux (Minimal)"

@@ -1,0 +1,63 @@
+---
+- name: Deploy MASH Podman Edition
+  hosts: all
+  become: true # Necessario per l'installazione di pacchetti e loginctl
+
+  roles:
+    # ----------------------------------------------------
+    # I. INFRASTRUTTURA DI BASE
+    # ----------------------------------------------------
+    - role: common
+      tags: ['common']
+    - role: podman-server
+      tags: ['podman']
+    - role: traefik-base
+      tags: ['traefik']
+
+    # ----------------------------------------------------
+    # II. DATABASE & BACKUP
+    # ----------------------------------------------------
+    - role: postgresql-podman
+      tags: ['postgresql', 'database']
+    - role: minio-server
+      tags: ['minio', 'backup']
+    - role: restic
+      tags: ['restic', 'backup']
+
+    # ----------------------------------------------------
+    # III. NETWORKING & AUTENTICAZIONE
+    # ----------------------------------------------------
+    - role: authelia
+      tags: ['authelia', 'auth']
+    - role: netbird
+      tags: ['netbird', 'vpn']
+
+    # ----------------------------------------------------
+    # IV. SERVIZI APPLICATIVI
+    # ----------------------------------------------------
+    - role: homepage
+      tags: ['homepage']
+    - role: semaphore
+      tags: ['semaphore']
+    - role: vaultwarden
+      tags: ['vaultwarden']
+    - role: codium-server
+      tags: ['codium']
+    - role: forgejo
+      tags: ['forgejo', 'git']
+    - role: n8n
+      tags: ['n8n', 'automation']
+    - role: vikunja
+      tags: ['vikunja', 'tasks']
+
+    # ----------------------------------------------------
+    # V. GUI APPS
+    # ----------------------------------------------------
+    - role: gui-apps
+      tags: ['gui-apps', 'desktop']
+
+    # ----------------------------------------------------
+    # VI. MONITORAGGIO
+    # ----------------------------------------------------
+    - role: monitoring
+      tags: ['monitoring', 'prometheus', 'grafana']

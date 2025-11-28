@@ -1,0 +1,32 @@
+[Unit]
+Description=Vikunja API Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop vikunja-api
+ExecStartPre=-/usr/bin/podman rm vikunja-api
+
+ExecStart=/usr/bin/podman run \
+  --name vikunja-api \
+  --cidfile=%t/%n.cid \
+  -v {{ vikunja_api__data_dir }}:/app/vikunja/files:z \
+  --network host \
+  -e VIKUNJA_DATABASE_TYPE=postgres \
+  -e VIKUNJA_DATABASE_HOST=localhost \
+  -e VIKUNJA_DATABASE_PORT=5432 \
+  -e VIKUNJA_DATABASE_DATABASE={{ vikunja__db_name }} \
+  -e VIKUNJA_DATABASE_USER={{ vikunja__db_user }} \
+  -e VIKUNJA_DATABASE_PASSWORD={{ vikunja__db_password }} \
+  -e VIKUNJA_SERVICE_JWTSECRET={{ vikunja__jwt_secret }} \
+  -e VIKUNJA_SERVICE_FRONTENDURL={{ vikunja__service_url }} \
+  --security-opt label=disable \
+  {{ vikunja_api__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

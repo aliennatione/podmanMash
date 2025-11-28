@@ -1,0 +1,32 @@
+[Unit]
+Description=Prometheus Monitoring Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop prometheus
+ExecStartPre=-/usr/bin/podman rm prometheus
+
+ExecStart=/usr/bin/podman run \
+  --name prometheus \
+  --cidfile=%t/%n.cid \
+  -v {{ prometheus__data_dir }}:/etc/prometheus:z \
+  -v {{ prometheus__data_dir }}/data:/prometheus:z \
+  --network host \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.prometheus.rule=Host(`{{ prometheus__hostname }}`)' \
+  --label 'traefik.http.routers.prometheus.entrypoints=websecure' \
+  --label 'traefik.http.routers.prometheus.service=prometheus' \
+  --label 'traefik.http.services.prometheus.loadbalancer.server.port={{ prometheus__port }}' \
+  --security-opt label=disable \
+  {{ prometheus__docker_image }} \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path=/prometheus
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

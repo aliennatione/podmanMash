@@ -1,0 +1,85 @@
+---
+- name: Create Netbird data directory
+  ansible.builtin.file:
+    path: "{{ netbird__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: netbird__enabled
+
+- name: Wait for PostgreSQL container to start and accept connections
+  ansible.builtin.wait_for:
+    host: localhost
+    port: 5432
+    delay: 5
+    timeout: 60
+    state: started
+  when: netbird__enabled
+
+- name: Create PostgreSQL user for Netbird (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE USER {{ netbird__db_user }} WITH PASSWORD '{{ netbird__db_password }}';"
+  register: db_user_creation
+  failed_when: db_user_creation.rc != 0 and 'already exists' not in db_user_creation.stderr
+  changed_when: db_user_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: netbird__enabled
+
+- name: Create PostgreSQL database for Netbird (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE DATABASE {{ netbird__db_name }} OWNER {{ netbird__db_user }} ENCODING 'UTF8';"
+  register: db_db_creation
+  failed_when: db_db_creation.rc != 0 and 'already exists' not in db_db_creation.stderr
+  changed_when: db_db_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: netbird__enabled
+
+- name: Deploy Netbird Management systemd service
+  ansible.builtin.template:
+    src: systemd_podman_netbird_management.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/netbird-management.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: netbird__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: netbird__enabled
+
+- name: Enable and start Netbird Management service
+  ansible.builtin.systemd:
+    name: netbird-management
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: netbird__enabled
+
+- name: Install Netbird client on host (ARCHITECTURAL EXCEPTION)
+  ansible.builtin.package:
+    name: netbird
+    state: present
+  become: true
+  when: netbird__enabled
+
+- name: Join the host to its own Netbird network
+  ansible.builtin.command: >
+    netbird up
+    --management-url https://{{ netbird__hostname }}
+    --setup-key {{ netbird__setup_key }}
+  changed_when: true
+  become: true
+  when: netbird__enabled
+  ignore_errors: yes

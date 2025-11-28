@@ -1,0 +1,29 @@
+[Unit]
+Description=Vikunja Frontend Container (Podman Rootless)
+After=network.target vikunja-api.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop vikunja-frontend
+ExecStartPre=-/usr/bin/podman rm vikunja-frontend
+
+ExecStart=/usr/bin/podman run \
+  --name vikunja-frontend \
+  --cidfile=%t/%n.cid \
+  --network host \
+  -e VIKUNJA_API_URL={{ vikunja__service_url }}/api/v1 \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.vikunja.rule=Host(`{{ vikunja__hostname }}`)' \
+  --label 'traefik.http.routers.vikunja.entrypoints=websecure' \
+  --label 'traefik.http.routers.vikunja.service=vikunja' \
+  --label 'traefik.http.services.vikunja.loadbalancer.server.port={{ vikunja_frontend__port }}' \
+  --security-opt label=disable \
+  {{ vikunja_frontend__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,14 @@
+---
+semaphore__enabled: true
+semaphore__docker_image: "docker.io/semaphoreui/semaphore:latest"
+semaphore__data_dir: "/home/{{ ansible_user }}/semaphore"
+semaphore__db_user: "{{ vault_semaphore_db_user }}"
+semaphore__db_password: "{{ vault_semaphore_db_password }}"
+semaphore__db_name: "{{ vault_semaphore_db_name }}"
+semaphore__admin_user: "{{ vault_semaphore_admin_user }}"
+semaphore__admin_password: "{{ vault_semaphore_admin_password }}"
+semaphore__admin_email: "{{ vault_semaphore_admin_email }}"
+semaphore__admin_name: "Admin"
+semaphore__hostname: "semaphore.{{ mash_base_hostname }}"
+semaphore__port: 3000
+semaphore__access_key_encryption: "{{ vault_semaphore_access_key_encryption }}"

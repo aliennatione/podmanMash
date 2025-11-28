@@ -1,0 +1,50 @@
+---
+# Authelia Configuration
+server:
+  host: 0.0.0.0
+  port: {{ authelia__port }}
+
+log:
+  level: info
+
+jwt_secret: {{ authelia__jwt_secret }}
+
+default_redirection_url: https://{{ mash_base_hostname }}
+
+totp:
+  issuer: {{ mash_base_hostname }}
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain: "*.{{ mash_base_hostname }}"
+      policy: one_factor
+
+session:
+  name: authelia_session
+  secret: {{ authelia__session_secret }}
+  expiration: 3600
+  inactivity: 300
+  domain: {{ mash_base_hostname }}
+
+regulation:
+  max_retries: 3
+  find_time: 120
+  ban_time: 300
+
+storage:
+  encryption_key: {{ authelia__storage_encryption_key }}
+  postgres:
+    host: localhost
+    port: 5432
+    database: {{ authelia__db_name }}
+    username: {{ authelia__db_user }}
+    password: {{ authelia__db_password }}
+
+notifier:
+  filesystem:
+    filename: /config/notification.txt

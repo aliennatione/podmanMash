@@ -1,0 +1,6 @@
+---
+vaultwarden__enabled: true
+vaultwarden__docker_image: "docker.io/vaultwarden/server:latest"
+vaultwarden__data_dir: "/home/{{ ansible_user }}/vaultwarden"
+vaultwarden__admin_token: "{{ vault_vaultwarden_admin_token }}"
+vaultwarden__hostname: "vault.{{ mash_base_hostname }}"

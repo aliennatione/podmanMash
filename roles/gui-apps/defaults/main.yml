@@ -1,0 +1,20 @@
+---
+# Defaults for gui-apps role
+
+# Enable the role by default
+gui_apps__enabled: true
+
+# Default user/password for KasmVNC
+# These should be overridden in vault.yml
+gui_apps_user: "kasm_user"
+gui_apps_password: "{{ vault_gui_apps_password | default('password') }}"
+
+# List of GUI applications to deploy
+# This is an example structure - override in group_vars/all.yml
+gui_apps_list:
+  - name: "desktop"
+    image: "kasmweb/debian-bookworm-desktop:1.14.0"
+    port: 6901
+    vpn_only: true
+    shm_size: "512m"
+    description: "Debian Desktop"

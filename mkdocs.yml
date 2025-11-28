@@ -1,0 +1,54 @@
+site_name: MASH Podman Edition
+site_description: Self-Hosted Infrastructure with Podman Rootless & Ansible
+site_author: MASH Team
+repo_url: https://github.com/aliennatione/podmanMash
+repo_name: podmanMash
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - toc.follow
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+
+nav:
+  - Home: index.md
+  - Guida Introduttiva: GETTING_STARTED.md
+  - Architettura: ARCHITECTURE.md
+  - Guida Deployment: DEPLOYMENT.md
+  - Troubleshooting: TROUBLESHOOTING.md
+  - Estensioni: EXTENSIONS.md
+  - GUI Apps: GUI_APPS.md
+  - Guida Semaphore: SEMAPHORE_GUIDE.md
+  - GitHub Pages: GITHUB_PAGES.md
+  - Riepilogo Progetto: PROJECT_SUMMARY.md

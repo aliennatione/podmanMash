@@ -1,0 +1,13 @@
+---
+vikunja__enabled: true
+vikunja_api__docker_image: "docker.io/vikunja/api:latest"
+vikunja_frontend__docker_image: "docker.io/vikunja/frontend:latest"
+vikunja_api__data_dir: "/home/{{ ansible_user }}/vikunja"
+vikunja__db_user: "{{ vault_vikunja_db_user }}"
+vikunja__db_password: "{{ vault_vikunja_db_password }}"
+vikunja__db_name: "{{ vault_vikunja_db_name }}"
+vikunja__jwt_secret: "{{ vault_vikunja_jwt_secret }}"
+vikunja__hostname: "tasks.{{ mash_base_hostname }}"
+vikunja__service_url: "https://{{ vikunja__hostname }}"
+vikunja_api__port: 3456
+vikunja_frontend__port: 80

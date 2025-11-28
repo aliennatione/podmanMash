@@ -1,0 +1,7 @@
+[mash_servers]
+# Aggiungi qui i tuoi server
+# Esempio:
+# mash.example.com ansible_user=mash ansible_become_pass='{{ vault_sudo_password }}'
+
+# Per testing locale:
+# localhost ansible_connection=local ansible_user=mash

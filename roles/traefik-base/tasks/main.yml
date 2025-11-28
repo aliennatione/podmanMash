@@ -1,0 +1,64 @@
+---
+- name: Create Traefik configuration directory
+  ansible.builtin.file:
+    path: "{{ traefik_base__config_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: traefik_base__enabled
+
+- name: Create acme.json file
+  ansible.builtin.file:
+    path: "{{ traefik_base__config_dir }}/acme.json"
+    state: touch
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0600'
+  when: traefik_base__enabled
+
+- name: Deploy Traefik static configuration
+  ansible.builtin.template:
+    src: traefik.yml.j2
+    dest: "{{ traefik_base__config_dir }}/traefik.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: traefik_base__enabled
+
+- name: Deploy Traefik dynamic configuration
+  ansible.builtin.template:
+    src: dynamic_conf.yml.j2
+    dest: "{{ traefik_base__config_dir }}/dynamic_conf.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: traefik_base__enabled
+
+- name: Deploy Traefik systemd service
+  ansible.builtin.template:
+    src: systemd_podman_traefik.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/traefik.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: traefik_base__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: traefik_base__enabled
+
+- name: Enable and start Traefik service
+  ansible.builtin.systemd:
+    name: traefik
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: traefik_base__enabled

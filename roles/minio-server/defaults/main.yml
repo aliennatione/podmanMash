@@ -1,0 +1,9 @@
+---
+minio_server__enabled: true
+minio_server__docker_image: "docker.io/minio/minio:latest"
+minio_server__data_dir: "/home/{{ ansible_user }}/minio/data"
+minio_server__access_key: "{{ vault_minio_server_access_key }}"
+minio_server__secret_key: "{{ vault_minio_server_secret_key }}"
+minio_server__hostname: "s3.{{ mash_base_hostname }}"
+minio_server__api_port: 9000
+minio_server__console_port: 9001

@@ -1,0 +1,15 @@
+---
+monitoring__enabled: true
+prometheus__docker_image: "docker.io/prom/prometheus:latest"
+grafana__docker_image: "docker.io/grafana/grafana:latest"
+node_exporter__docker_image: "docker.io/prom/node-exporter:latest"
+cadvisor__docker_image: "gcr.io/cadvisor/cadvisor:latest"
+prometheus__data_dir: "/home/{{ ansible_user }}/prometheus"
+grafana__data_dir: "/home/{{ ansible_user }}/grafana"
+grafana__admin_password: "{{ vault_grafana_admin_password }}"
+grafana__hostname: "grafana.{{ mash_base_hostname }}"
+prometheus__hostname: "prometheus.{{ mash_base_hostname }}"
+prometheus__port: 9090
+grafana__port: 3000
+node_exporter__port: 9100
+cadvisor__port: 8080

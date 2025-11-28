@@ -1,0 +1,13 @@
+---
+forgejo__enabled: true
+forgejo__docker_image: "codeberg.org/forgejo/forgejo:1.21"
+forgejo__data_dir: "/home/{{ ansible_user }}/forgejo"
+forgejo__db_user: "{{ vault_forgejo_db_user }}"
+forgejo__db_password: "{{ vault_forgejo_db_password }}"
+forgejo__db_name: "{{ vault_forgejo_db_name }}"
+forgejo__admin_user: "{{ vault_forgejo_admin_user }}"
+forgejo__admin_password: "{{ vault_forgejo_admin_password }}"
+forgejo__admin_email: "{{ vault_forgejo_admin_email }}"
+forgejo__hostname: "git.{{ mash_base_hostname }}"
+forgejo__http_port: 3000
+forgejo__ssh_port: 2222

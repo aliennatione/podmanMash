@@ -1,0 +1,7 @@
+---
+homepage__enabled: true
+homepage__docker_image: "docker.io/b4bz/homer:latest"
+homepage__config_dir: "/home/{{ ansible_user }}/homepage"
+homepage__hostname: "hub.{{ mash_base_hostname }}"
+homepage__title: "MASH Dashboard"
+homepage__subtitle: "Podman Edition"

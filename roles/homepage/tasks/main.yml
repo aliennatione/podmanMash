@@ -1,0 +1,46 @@
+---
+- name: Create Homepage config directory
+  ansible.builtin.file:
+    path: "{{ homepage__config_dir }}/assets"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: homepage__enabled
+
+- name: Deploy Homer configuration
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: "{{ homepage__config_dir }}/assets/config.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: homepage__enabled
+
+- name: Deploy Homepage systemd service
+  ansible.builtin.template:
+    src: systemd_podman_homepage.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/homepage.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: homepage__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: homepage__enabled
+
+- name: Enable and start Homepage service
+  ansible.builtin.systemd:
+    name: homepage
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: homepage__enabled

@@ -1,0 +1,8 @@
+---
+codium_server__enabled: true
+codium_server__docker_image: "docker.io/codercom/code-server:latest"
+codium_server__data_dir: "/home/{{ ansible_user }}/codium-data"
+codium_server__workspace_dir: "/home/{{ ansible_user }}/workspace"
+codium_server__password: "{{ vault_codium_server_password }}"
+codium_server__hostname: "code.{{ mash_base_hostname }}"
+codium_server__port: 8080

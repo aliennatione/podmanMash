@@ -1,0 +1,44 @@
+[Unit]
+Description=Podman container-{{ item.name }} (GUI App)
+Documentation=https://kasmweb.com/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/%n.ctr-id
+ExecStart=/usr/bin/podman run \
+    --cidfile=%t/%n.ctr-id \
+    --cgroups=no-conmon \
+    --rm \
+    --sdnotify=conmon \
+    --replace \
+    --detach \
+    --label "io.containers.autoupdate=registry" \
+    --name gui-app-{{ item.name }} \
+    --network host \
+    --shm-size={{ item.shm_size | default('512m') }} \
+    --env VNC_PW={{ gui_apps_password }} \
+    --env VNC_USER={{ gui_apps_user }} \
+    --volume {{ mash_data_dir }}/gui-apps/{{ item.name }}:/home/kasm-user:Z \
+    --label "traefik.enable=true" \
+    --label "traefik.http.routers.gui-{{ item.name }}.rule=Host(`{{ item.name }}.{{ mash_base_hostname }}`)" \
+    --label "traefik.http.routers.gui-{{ item.name }}.entrypoints=websecure" \
+    --label "traefik.http.routers.gui-{{ item.name }}.tls.certresolver=myresolver" \
+    --label "traefik.http.services.gui-{{ item.name }}.loadbalancer.server.port={{ item.port }}" \
+    --label "traefik.http.services.gui-{{ item.name }}.loadbalancer.server.scheme=https" \
+    {% if item.vpn_only | default(true) %}
+    --label "traefik.http.routers.gui-{{ item.name }}.middlewares=vpn-whitelist@file" \
+    {% endif %}
+    {{ item.image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.ctr-id
+ExecStopPost=/usr/bin/podman rm -f --ignore --cidfile=%t/%n.ctr-id
+Type=notify
+NotifyAccess=all
+
+[Install]
+WantedBy=default.target

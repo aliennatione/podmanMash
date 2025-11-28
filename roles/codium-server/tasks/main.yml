@@ -1,0 +1,46 @@
+---
+- name: Create Codium Server data directory
+  ansible.builtin.file:
+    path: "{{ codium_server__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: codium_server__enabled
+
+- name: Create Codium Server workspace directory
+  ansible.builtin.file:
+    path: "{{ codium_server__workspace_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: codium_server__enabled
+
+- name: Deploy Codium Server systemd service
+  ansible.builtin.template:
+    src: systemd_podman_codium_server.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/codium-server.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: codium_server__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: codium_server__enabled
+
+- name: Enable and start Codium Server service
+  ansible.builtin.systemd:
+    name: codium-server
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: codium_server__enabled

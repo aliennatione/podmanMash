@@ -1,0 +1,33 @@
+[Unit]
+Description=Codium Server (VS Code IDE Web) Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop codium-server
+ExecStartPre=-/usr/bin/podman rm codium-server
+
+ExecStart=/usr/bin/podman run \
+  --name codium-server \
+  --cidfile=%t/%n.cid \
+  -e PASSWORD={{ codium_server__password }} \
+  -v {{ codium_server__data_dir }}:/home/coder:z \
+  -v {{ codium_server__workspace_dir }}:/workspace:z \
+  -v /home/{{ ansible_user }}/mash-podman-edition:/home/coder/project:z \
+  --network host \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.codium.rule=Host(`{{ codium_server__hostname }}`)' \
+  --label 'traefik.http.routers.codium.entrypoints=websecure' \
+  --label 'traefik.http.routers.codium.service=codium' \
+  --label 'traefik.http.routers.codium.middlewares=vpn-whitelist@file' \
+  --label 'traefik.http.services.codium.loadbalancer.server.port={{ codium_server__port }}' \
+  --security-opt label=disable \
+  {{ codium_server__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,37 @@
+---
+# ansible-role-podman-server
+# Installa Podman e configura l'ambiente rootless
+
+- name: Install Podman, Node Exporter, and dependencies
+  ansible.builtin.package:
+    name:
+      - podman
+      - slirp4netns
+      - fuse-overlayfs
+      - netbird
+    state: present
+  become: true
+
+- name: Enable systemd user session lingering for the Ansible user (CRUCIAL)
+  ansible.builtin.shell: "loginctl enable-linger {{ ansible_user }}"
+  become: true
+  args:
+    warn: false
+  changed_when: true
+
+- name: Create systemd user directory
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/.config/systemd/user"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+
+- name: Set XDG_RUNTIME_DIR for user services
+  ansible.builtin.lineinfile:
+    path: "/home/{{ ansible_user }}/.bashrc"
+    line: "export XDG_RUNTIME_DIR=/run/user/$(id -u)"
+    create: yes
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'

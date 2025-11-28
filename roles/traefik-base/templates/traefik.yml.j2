@@ -1,0 +1,42 @@
+global:
+  checkNewVersion: true
+  sendAnonymousUsage: false
+
+log:
+  level: INFO
+
+api:
+  dashboard: {{ traefik_base__dashboard_enabled | lower }}
+  insecure: true # Secure via Traefik labels in production
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic_conf.yml
+    watch: true
+  docker:
+    endpoint: "unix:///run/user/{{ ansible_user_uid.stdout }}/podman/podman.sock"
+    exposedByDefault: false
+    network: host # Important for rootless host networking
+
+entryPoints:
+  web:
+    address: ":{{ traefik_base__http_port }}"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+
+  websecure:
+    address: ":{{ traefik_base__https_port }}"
+
+certificatesResolvers:
+  myresolver:
+    acme:
+      email: {{ traefik_base__acme_email }}
+      storage: /etc/traefik/acme.json
+      {% if traefik_base__acme_staging %}
+      caServer: "https://acme-staging-v02.api.letsencrypt.org/directory"
+      {% endif %}
+      httpChallenge:
+        entryPoint: web

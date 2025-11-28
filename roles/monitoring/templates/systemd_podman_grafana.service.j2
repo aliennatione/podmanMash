@@ -1,0 +1,32 @@
+[Unit]
+Description=Grafana Dashboard Container (Podman Rootless)
+After=network.target prometheus.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop grafana
+ExecStartPre=-/usr/bin/podman rm grafana
+
+ExecStart=/usr/bin/podman run \
+  --name grafana \
+  --cidfile=%t/%n.cid \
+  -v {{ grafana__data_dir }}:/var/lib/grafana:z \
+  --network host \
+  -e GF_SECURITY_ADMIN_PASSWORD={{ grafana__admin_password }} \
+  -e GF_SERVER_DOMAIN={{ grafana__hostname }} \
+  -e GF_SERVER_ROOT_URL=https://{{ grafana__hostname }} \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.grafana.rule=Host(`{{ grafana__hostname }}`)' \
+  --label 'traefik.http.routers.grafana.entrypoints=websecure' \
+  --label 'traefik.http.routers.grafana.service=grafana' \
+  --label 'traefik.http.services.grafana.loadbalancer.server.port={{ grafana__port }}' \
+  --security-opt label=disable \
+  {{ grafana__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

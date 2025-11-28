@@ -1,0 +1,37 @@
+---
+- name: Create MinIO data directory
+  ansible.builtin.file:
+    path: "{{ minio_server__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: minio_server__enabled
+
+- name: Deploy MinIO systemd service
+  ansible.builtin.template:
+    src: systemd_podman_minio.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/minio.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: minio_server__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: minio_server__enabled
+
+- name: Enable and start MinIO service
+  ansible.builtin.systemd:
+    name: minio
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: minio_server__enabled

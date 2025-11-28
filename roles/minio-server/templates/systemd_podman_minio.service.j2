@@ -1,0 +1,36 @@
+[Unit]
+Description=MinIO S3 Server Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop minio
+ExecStartPre=-/usr/bin/podman rm minio
+
+ExecStart=/usr/bin/podman run \
+  --name minio \
+  --cidfile=%t/%n.cid \
+  --network host \
+  -v {{ minio_server__data_dir }}:/data:z \
+  -e MINIO_ROOT_USER={{ minio_server__access_key }} \
+  -e MINIO_ROOT_PASSWORD={{ minio_server__secret_key }} \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.minio-api.rule=Host(`{{ minio_server__hostname }}`)' \
+  --label 'traefik.http.routers.minio-api.entrypoints=websecure' \
+  --label 'traefik.http.routers.minio-api.service=minio-api' \
+  --label 'traefik.http.services.minio-api.loadbalancer.server.port={{ minio_server__api_port }}' \
+  --label 'traefik.http.routers.minio-console.rule=Host(`console.{{ minio_server__hostname }}`)' \
+  --label 'traefik.http.routers.minio-console.entrypoints=websecure' \
+  --label 'traefik.http.routers.minio-console.service=minio-console' \
+  --label 'traefik.http.services.minio-console.loadbalancer.server.port={{ minio_server__console_port }}' \
+  --security-opt label=disable \
+  {{ minio_server__docker_image }} \
+  server /data --console-address :{{ minio_server__console_port }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

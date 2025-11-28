@@ -1,0 +1,40 @@
+http:
+  middlewares:
+    # Security headers
+    security-headers:
+      headers:
+        sslRedirect: true
+        stsSeconds: 315360000
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        frameDeny: true
+
+    # Basic Auth for Dashboard (optional, better use Authelia)
+    # auth:
+    #   basicAuth:
+    #     users:
+    #       - "admin:$apr1$..."
+
+    # VPN Whitelist Middleware
+    vpn-whitelist:
+      ipWhiteList:
+        sourceRange:
+          - "127.0.0.1/32"      # Localhost
+          - "100.64.0.0/10"     # Netbird Default Subnet
+          - "192.168.0.0/16"    # Private Networks (Optional)
+          - "172.16.0.0/12"     # Private Networks (Optional)
+          - "10.0.0.0/8"        # Private Networks (Optional)
+
+  routers:
+    dashboard:
+      rule: "Host(`{{ traefik_base__dashboard_hostname }}`)"
+      service: "api@internal"
+      entryPoints:
+        - "websecure"
+      tls:
+        certResolver: "myresolver"
+      middlewares:
+        - "security-headers"

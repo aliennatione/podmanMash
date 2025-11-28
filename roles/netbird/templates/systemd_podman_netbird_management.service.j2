@@ -1,0 +1,33 @@
+[Unit]
+Description=Netbird Management Server Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop netbird-management
+ExecStartPre=-/usr/bin/podman rm netbird-management
+
+ExecStart=/usr/bin/podman run \
+  --name netbird-management \
+  --cidfile=%t/%n.cid \
+  -v {{ netbird__data_dir }}:/var/lib/netbird:z \
+  --network host \
+  -e NETBIRD_STORE_ENGINE=postgres \
+  -e NETBIRD_STORE_ENGINE_POSTGRES_DSN=postgres://{{ netbird__db_user }}:{{ netbird__db_password }}@localhost:5432/{{ netbird__db_name }}?sslmode=disable \
+  -e NETBIRD_HTTP_API_ENDPOINT=https://{{ netbird__hostname }} \
+  -e NETBIRD_MANAGEMENT_SECRET={{ netbird__management_secret }} \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.netbird.rule=Host(`{{ netbird__hostname }}`)' \
+  --label 'traefik.http.routers.netbird.entrypoints=websecure' \
+  --label 'traefik.http.routers.netbird.service=netbird' \
+  --label 'traefik.http.services.netbird.loadbalancer.server.port={{ netbird_management__port }}' \
+  --security-opt label=disable \
+  {{ netbird_management__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=Node Exporter Container (Podman Rootless)
+After=network.target
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop node-exporter
+ExecStartPre=-/usr/bin/podman rm node-exporter
+
+ExecStart=/usr/bin/podman run \
+  --name node-exporter \
+  --cidfile=%t/%n.cid \
+  --network host \
+  --pid host \
+  -v /:/host:ro,rslave \
+  --security-opt label=disable \
+  {{ node_exporter__docker_image }} \
+  --path.rootfs=/host
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

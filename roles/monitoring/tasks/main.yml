@@ -1,0 +1,121 @@
+---
+- name: Create Prometheus data directory
+  ansible.builtin.file:
+    path: "{{ prometheus__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: monitoring__enabled
+
+- name: Create Grafana data directory
+  ansible.builtin.file:
+    path: "{{ grafana__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: monitoring__enabled
+
+- name: Deploy Prometheus configuration
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ prometheus__data_dir }}/prometheus.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: monitoring__enabled
+
+- name: Deploy Prometheus systemd service
+  ansible.builtin.template:
+    src: systemd_podman_prometheus.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/prometheus.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: monitoring__enabled
+
+- name: Deploy Node Exporter systemd service
+  ansible.builtin.template:
+    src: systemd_podman_node_exporter.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/node-exporter.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: monitoring__enabled
+
+- name: Deploy cAdvisor systemd service
+  ansible.builtin.template:
+    src: systemd_podman_cadvisor.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/cadvisor.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: monitoring__enabled
+
+- name: Deploy Grafana systemd service
+  ansible.builtin.template:
+    src: systemd_podman_grafana.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/grafana.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: monitoring__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: monitoring__enabled
+
+- name: Enable and start Prometheus service
+  ansible.builtin.systemd:
+    name: prometheus
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: monitoring__enabled
+
+- name: Enable and start Node Exporter service
+  ansible.builtin.systemd:
+    name: node-exporter
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: monitoring__enabled
+
+- name: Enable and start cAdvisor service
+  ansible.builtin.systemd:
+    name: cadvisor
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: monitoring__enabled
+
+- name: Enable and start Grafana service
+  ansible.builtin.systemd:
+    name: grafana
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: monitoring__enabled

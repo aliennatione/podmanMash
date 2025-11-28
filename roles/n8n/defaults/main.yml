@@ -1,0 +1,11 @@
+---
+n8n__enabled: true
+n8n__docker_image: "docker.io/n8nio/n8n:latest"
+n8n__data_dir: "/home/{{ ansible_user }}/n8n"
+n8n__db_user: "{{ vault_n8n_db_user }}"
+n8n__db_password: "{{ vault_n8n_db_password }}"
+n8n__db_name: "{{ vault_n8n_db_name }}"
+n8n__encryption_key: "{{ vault_n8n_encryption_key }}"
+n8n__hostname: "n8n.{{ mash_base_hostname }}"
+n8n__host_url: "https://{{ n8n__hostname }}"
+n8n__port: 5678

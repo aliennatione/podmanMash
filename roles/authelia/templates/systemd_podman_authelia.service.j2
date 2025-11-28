@@ -1,0 +1,29 @@
+[Unit]
+Description=Authelia SSO Gateway Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop authelia
+ExecStartPre=-/usr/bin/podman rm authelia
+
+ExecStart=/usr/bin/podman run \
+  --name authelia \
+  --cidfile=%t/%n.cid \
+  -v {{ authelia__data_dir }}:/config:z \
+  --network host \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.authelia.rule=Host(`{{ authelia__hostname }}`)' \
+  --label 'traefik.http.routers.authelia.entrypoints=websecure' \
+  --label 'traefik.http.routers.authelia.service=authelia' \
+  --label 'traefik.http.services.authelia.loadbalancer.server.port={{ authelia__port }}' \
+  --security-opt label=disable \
+  {{ authelia__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

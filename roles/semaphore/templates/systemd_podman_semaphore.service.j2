@@ -1,0 +1,41 @@
+[Unit]
+Description=Semaphore Ansible UI Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop semaphore
+ExecStartPre=-/usr/bin/podman rm semaphore
+
+ExecStart=/usr/bin/podman run \
+  --name semaphore \
+  --cidfile=%t/%n.cid \
+  -v {{ semaphore__data_dir }}:/var/lib/semaphore:z \
+  --network host \
+  -e SEMAPHORE_DB_USER={{ semaphore__db_user }} \
+  -e SEMAPHORE_DB_PASS={{ semaphore__db_password }} \
+  -e SEMAPHORE_DB_HOST=localhost \
+  -e SEMAPHORE_DB_PORT=5432 \
+  -e SEMAPHORE_DB_DIALECT=postgres \
+  -e SEMAPHORE_DB={{ semaphore__db_name }} \
+  -e SEMAPHORE_ADMIN_PASSWORD={{ semaphore__admin_password }} \
+  -e SEMAPHORE_ADMIN_NAME={{ semaphore__admin_name }} \
+  -e SEMAPHORE_ADMIN_EMAIL={{ semaphore__admin_email }} \
+  -e SEMAPHORE_ADMIN={{ semaphore__admin_user }} \
+  -e SEMAPHORE_ACCESS_KEY_ENCRYPTION={{ semaphore__access_key_encryption }} \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.semaphore.rule=Host(`{{ semaphore__hostname }}`)' \
+  --label 'traefik.http.routers.semaphore.entrypoints=websecure' \
+  --label 'traefik.http.routers.semaphore.service=semaphore' \
+  --label 'traefik.http.routers.semaphore.middlewares=vpn-whitelist@file' \
+  --label 'traefik.http.services.semaphore.loadbalancer.server.port={{ semaphore__port }}' \
+  --security-opt label=disable \
+  {{ semaphore__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

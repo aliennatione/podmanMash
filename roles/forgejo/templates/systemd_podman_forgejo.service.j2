@@ -1,0 +1,40 @@
+[Unit]
+Description=Forgejo Git Server Container (Podman Rootless)
+After=network.target postgresql.service
+
+[Service]
+Restart=always
+User={{ ansible_user }}
+
+ExecStartPre=-/usr/bin/podman stop forgejo
+ExecStartPre=-/usr/bin/podman rm forgejo
+
+ExecStart=/usr/bin/podman run \
+  --name forgejo \
+  --cidfile=%t/%n.cid \
+  -v {{ forgejo__data_dir }}:/data:z \
+  --network host \
+  -e USER_UID=1000 \
+  -e USER_GID=1000 \
+  -e FORGEJO__database__DB_TYPE=postgres \
+  -e FORGEJO__database__HOST=localhost:5432 \
+  -e FORGEJO__database__NAME={{ forgejo__db_name }} \
+  -e FORGEJO__database__USER={{ forgejo__db_user }} \
+  -e FORGEJO__database__PASSWD={{ forgejo__db_password }} \
+  -e FORGEJO__server__DOMAIN={{ forgejo__hostname }} \
+  -e FORGEJO__server__ROOT_URL=https://{{ forgejo__hostname }} \
+  -e FORGEJO__server__HTTP_PORT={{ forgejo__http_port }} \
+  -e FORGEJO__server__SSH_PORT={{ forgejo__ssh_port }} \
+  --label 'traefik.enable=true' \
+  --label 'traefik.http.routers.forgejo.rule=Host(`{{ forgejo__hostname }}`)' \
+  --label 'traefik.http.routers.forgejo.entrypoints=websecure' \
+  --label 'traefik.http.routers.forgejo.service=forgejo' \
+  --label 'traefik.http.services.forgejo.loadbalancer.server.port={{ forgejo__http_port }}' \
+  --security-opt label=disable \
+  {{ forgejo__docker_image }}
+
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.cid -t 10
+ExecStopPost=/usr/bin/podman rm --ignore --cidfile=%t/%n.cid
+
+[Install]
+WantedBy=default.target

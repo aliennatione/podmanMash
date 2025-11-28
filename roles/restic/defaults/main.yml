@@ -1,0 +1,13 @@
+---
+restic__enabled: true
+restic__docker_image: "docker.io/restic/restic:latest"
+restic__config_dir: "/home/{{ ansible_user }}/restic"
+restic__repository_password: "{{ vault_restic_repository_password }}"
+restic__s3_endpoint: "https://s3.{{ mash_base_hostname }}"
+restic__s3_bucket: "restic-backups"
+restic__s3_access_key: "{{ vault_minio_server_access_key }}"
+restic__s3_secret_key: "{{ vault_minio_server_secret_key }}"
+restic__backup_schedule: "daily"
+restic__retention_days: 30
+restic__retention_weeks: 12
+restic__retention_months: 12

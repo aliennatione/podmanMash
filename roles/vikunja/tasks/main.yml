@@ -1,0 +1,90 @@
+---
+- name: Create Vikunja data directory
+  ansible.builtin.file:
+    path: "{{ vikunja_api__data_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  when: vikunja__enabled
+
+- name: Wait for PostgreSQL container to start and accept connections
+  ansible.builtin.wait_for:
+    host: localhost
+    port: 5432
+    delay: 5
+    timeout: 60
+    state: started
+  when: vikunja__enabled
+
+- name: Create PostgreSQL user for Vikunja (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE USER {{ vikunja__db_user }} WITH PASSWORD '{{ vikunja__db_password }}';"
+  register: db_user_creation
+  failed_when: db_user_creation.rc != 0 and 'already exists' not in db_user_creation.stderr
+  changed_when: db_user_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: vikunja__enabled
+
+- name: Create PostgreSQL database for Vikunja (via podman exec)
+  ansible.builtin.command: >
+    podman exec postgresql psql -U postgres -c
+    "CREATE DATABASE {{ vikunja__db_name }} OWNER {{ vikunja__db_user }} ENCODING 'UTF8';"
+  register: db_db_creation
+  failed_when: db_db_creation.rc != 0 and 'already exists' not in db_db_creation.stderr
+  changed_when: db_db_creation.rc == 0
+  become: yes
+  become_user: "{{ ansible_user }}"
+  when: vikunja__enabled
+
+- name: Deploy Vikunja API systemd service
+  ansible.builtin.template:
+    src: systemd_podman_vikunja_api.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/vikunja-api.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: vikunja__enabled
+
+- name: Deploy Vikunja Frontend systemd service
+  ansible.builtin.template:
+    src: systemd_podman_vikunja_frontend.service.j2
+    dest: "/home/{{ ansible_user }}/.config/systemd/user/vikunja-frontend.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: vikunja__enabled
+
+- name: Get ansible user UID
+  ansible.builtin.command: id -u {{ ansible_user }}
+  register: ansible_user_uid
+  changed_when: false
+  when: vikunja__enabled
+
+- name: Enable and start Vikunja API service
+  ansible.builtin.systemd:
+    name: vikunja-api
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: vikunja__enabled
+
+- name: Enable and start Vikunja Frontend service
+  ansible.builtin.systemd:
+    name: vikunja-frontend
+    enabled: yes
+    state: started
+    scope: user
+    daemon_reload: yes
+  become: yes
+  become_user: "{{ ansible_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid.stdout }}"
+  when: vikunja__enabled

@@ -1,0 +1,7 @@
+[Unit]
+Description=Restic Backup Service
+
+[Service]
+Type=oneshot
+User={{ ansible_user }}
+ExecStart={{ restic__config_dir }}/restic-backup.sh

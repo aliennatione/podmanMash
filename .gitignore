@@ -1,0 +1,38 @@
+# .gitignore for MASH Podman Edition
+
+# Ansible
+*.retry
+.vault_pass
+vars/vault.yml
+
+# Inventory files (may contain sensitive info)
+inventory.ini
+hosts.ini
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
