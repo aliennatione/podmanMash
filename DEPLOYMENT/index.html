@@ -1,0 +1,2042 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Self-Hosted Infrastructure with Podman Rootless & Ansible">
+      
+      
+        <meta name="author" content="MASH Team">
+      
+      
+      
+        <link rel="prev" href="../ARCHITECTURE/">
+      
+      
+        <link rel="next" href="../TROUBLESHOOTING/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Guida Deployment - MASH Podman Edition</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#guida-al-deployment-mash-podman-edition" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MASH Podman Edition" class="md-header__button md-logo" aria-label="MASH Podman Edition" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MASH Podman Edition
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Guida Deployment
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/aliennatione/podmanMash" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    podmanMash
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MASH Podman Edition" class="md-nav__button md-logo" aria-label="MASH Podman Edition" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MASH Podman Edition
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/aliennatione/podmanMash" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    podmanMash
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guida Introduttiva
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architettura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guida Deployment
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guida Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisiti" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisiti
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prerequisiti">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#server-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#software-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Software Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-1-preparazione-del-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 1: Preparazione del Server
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 1: Preparazione del Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-crea-lutente-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Crea l'utente Ansible
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-configura-ssh-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Configura SSH Key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-2-configurazione-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 2: Configurazione Ansible
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 2: Configurazione Ansible">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-clona-il-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Clona il Repository
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-crea-linventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Crea l'Inventory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-configura-le-variabili" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Configura le Variabili
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-crea-il-vault" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Crea il Vault
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-3-verifica-pre-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 3: Verifica Pre-Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 3: Verifica Pre-Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-test-connessione" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Test Connessione
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-verifica-sintassi-playbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Verifica Sintassi Playbook
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-dry-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Dry Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-4-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 4: Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 4: Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-esegui-il-playbook-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Esegui il Playbook Completo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-deployment-parziale-opzionale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Deployment Parziale (Opzionale)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-5-post-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 5: Post-Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 5: Post-Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-verifica-servizi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Verifica Servizi
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-configura-dns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Configura DNS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-configura-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Configura Traefik
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-configura-authelia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Configura Authelia
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-configura-netbird" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Configura Netbird
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-inizializza-minio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Inizializza MinIO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#57-test-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Test Backup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#58-configura-semaphore-opzionale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Configura Semaphore (Opzionale)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-6-accesso-ai-servizi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 6: Accesso ai Servizi
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 6: Accesso ai Servizi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-homepage-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Homepage Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-semaphore-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Semaphore (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-vaultwarden-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Vaultwarden (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-forgejo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Forgejo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-n8n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 N8N
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-codium-server-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 Codium Server (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-vikunja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Vikunja
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Grafana
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aggiornamenti" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aggiornamenti
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-e-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup e Restore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backup e Restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#backup-manuale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Manuale
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sicurezza" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sicurezza
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#supporto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supporto
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TROUBLESHOOTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EXTENSIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Estensioni
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GUI_APPS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI Apps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SEMAPHORE_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guida Semaphore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GITHUB_PAGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROJECT_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Riepilogo Progetto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisiti" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisiti
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prerequisiti">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#server-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#software-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Software Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-1-preparazione-del-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 1: Preparazione del Server
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 1: Preparazione del Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-crea-lutente-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Crea l'utente Ansible
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-configura-ssh-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Configura SSH Key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-2-configurazione-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 2: Configurazione Ansible
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 2: Configurazione Ansible">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-clona-il-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Clona il Repository
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-crea-linventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Crea l'Inventory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-configura-le-variabili" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Configura le Variabili
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-crea-il-vault" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Crea il Vault
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-3-verifica-pre-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 3: Verifica Pre-Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 3: Verifica Pre-Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-test-connessione" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Test Connessione
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-verifica-sintassi-playbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Verifica Sintassi Playbook
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-dry-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Dry Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-4-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 4: Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 4: Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-esegui-il-playbook-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Esegui il Playbook Completo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-deployment-parziale-opzionale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Deployment Parziale (Opzionale)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-5-post-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 5: Post-Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 5: Post-Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-verifica-servizi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Verifica Servizi
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-configura-dns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Configura DNS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-configura-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Configura Traefik
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-configura-authelia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Configura Authelia
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-configura-netbird" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Configura Netbird
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-inizializza-minio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Inizializza MinIO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#57-test-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Test Backup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#58-configura-semaphore-opzionale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Configura Semaphore (Opzionale)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-6-accesso-ai-servizi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 6: Accesso ai Servizi
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 6: Accesso ai Servizi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-homepage-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Homepage Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-semaphore-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Semaphore (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-vaultwarden-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Vaultwarden (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-forgejo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Forgejo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-n8n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 N8N
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-codium-server-vpn-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 Codium Server (VPN-only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-vikunja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Vikunja
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Grafana
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aggiornamenti" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aggiornamenti
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-e-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup e Restore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backup e Restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#backup-manuale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Manuale
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sicurezza" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sicurezza
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#supporto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supporto
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="guida-al-deployment-mash-podman-edition">Guida al Deployment - MASH Podman Edition</h1>
+<h2 id="prerequisiti">Prerequisiti</h2>
+<blockquote>
+<p>[!TIP]
+<strong>Nuovo utente?</strong>
+Se non hai mai usato Ansible o non hai ancora configurato il tuo computer, inizia dalla nostra <strong><a href="../GETTING_STARTED/">Guida Zero-to-Hero</a></strong>.</p>
+</blockquote>
+<h3 id="server-requirements">Server Requirements</h3>
+<ul>
+<li><strong>OS</strong>: Linux (Fedora, RHEL, CentOS, Ubuntu 20.04+)</li>
+<li><strong>RAM</strong>: Minimo 4GB, raccomandato 8GB+</li>
+<li><strong>Storage</strong>: Minimo 50GB, raccomandato 100GB+</li>
+<li><strong>CPU</strong>: 2+ cores</li>
+<li><strong>Network</strong>: Connessione internet stabile</li>
+</ul>
+<h3 id="software-requirements">Software Requirements</h3>
+<ul>
+<li><strong>Ansible</strong>: 2.10+</li>
+<li><strong>Python</strong>: 3.8+</li>
+<li><strong>SSH</strong>: Accesso SSH configurato</li>
+</ul>
+<h2 id="passo-1-preparazione-del-server">Passo 1: Preparazione del Server</h2>
+<h3 id="11-crea-lutente-ansible">1.1 Crea l'utente Ansible</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Sul server target</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>mash
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>wheel<span class="w"> </span>mash<span class="w">  </span><span class="c1"># Per RHEL/Fedora</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># oppure</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>sudo<span class="w"> </span>mash<span class="w">   </span><span class="c1"># Per Ubuntu/Debian</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Configura sudo senza password (opzionale ma raccomandato)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;mash ALL=(ALL) NOPASSWD:ALL&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/sudoers.d/mash
+</code></pre></div>
+<h3 id="12-configura-ssh-key">1.2 Configura SSH Key</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Dalla tua macchina locale</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">&quot;mash-deployment&quot;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ssh-copy-id<span class="w"> </span>mash@your-server.example.com
+</code></pre></div>
+<h2 id="passo-2-configurazione-ansible">Passo 2: Configurazione Ansible</h2>
+<h3 id="21-clona-il-repository">2.1 Clona il Repository</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/aliennatione/podmanMash.git
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">cd</span><span class="w"> </span>podmanMash
+</code></pre></div>
+<h3 id="22-crea-linventory">2.2 Crea l'Inventory</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cp<span class="w"> </span>inventory.ini.example<span class="w"> </span>inventory.ini
+</code></pre></div>
+<p>Modifica <code>inventory.ini</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[mash_servers]</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">mash.example.com ansible_user</span><span class="o">=</span><span class="s">mash</span>
+</code></pre></div>
+<h3 id="23-configura-le-variabili">2.3 Configura le Variabili</h3>
+<p>Modifica <code>group_vars/all.yml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">mash_base_hostname</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example.com&quot;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">mash_timezone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Europe/Rome&quot;</span>
+</code></pre></div>
+<h3 id="24-crea-il-vault">2.4 Crea il Vault</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Crea il file vault</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ansible-vault<span class="w"> </span>create<span class="w"> </span>vars/vault.yml
+</code></pre></div>
+<p>Inserisci le credenziali (vedi <code>vars/vault.yml.example</code> per la struttura completa):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nn">---</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># PostgreSQL</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">vault_postgresql_podman_root_password</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;STRONG_PASSWORD_HERE&quot;</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Vaultwarden</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nt">vault_vaultwarden_admin_token</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;RANDOM_TOKEN_HERE&quot;</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># ... (continua con tutte le altre credenziali)</span>
+</code></pre></div>
+<p><strong>Suggerimento</strong>: Genera password sicure con:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span>
+</code></pre></div>
+<h2 id="passo-3-verifica-pre-deployment">Passo 3: Verifica Pre-Deployment</h2>
+<h3 id="31-test-connessione">3.1 Test Connessione</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>all<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<h3 id="32-verifica-sintassi-playbook">3.2 Verifica Sintassi Playbook</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--syntax-check
+</code></pre></div>
+<h3 id="33-dry-run">3.3 Dry Run</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--check<span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<h2 id="passo-4-deployment">Passo 4: Deployment</h2>
+<h3 id="41-esegui-il-playbook-completo">4.1 Esegui il Playbook Completo</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<p><strong>Tempo stimato</strong>: 15-30 minuti (dipende dalla connessione internet)</p>
+<h3 id="42-deployment-parziale-opzionale">4.2 Deployment Parziale (Opzionale)</h3>
+<p>Per deployare solo specifici ruoli:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Solo infrastruttura</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--tags<span class="w"> </span><span class="s2">&quot;common,podman-server,postgresql-podman&quot;</span><span class="w"> </span>--ask-vault-pass
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Solo applicazioni</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--tags<span class="w"> </span><span class="s2">&quot;vaultwarden,forgejo,n8n&quot;</span><span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<h2 id="passo-5-post-deployment">Passo 5: Post-Deployment</h2>
+<h3 id="51-verifica-servizi">5.1 Verifica Servizi</h3>
+<p>SSH nel server e verifica i servizi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ssh<span class="w"> </span>mash@your-server.example.com
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Verifica servizi systemd user</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>traefik
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>postgresql
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>homepage
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>semaphore
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>vaultwarden
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>codium-server
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>forgejo
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>n8n
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>vikunja-api
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>vikunja-frontend
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>netbird-management
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>authelia
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>minio
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>prometheus
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>prometheus
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>grafana
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>gui-app-desktop<span class="w">  </span><span class="c1"># Se abilitato</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>gui-app-arch<span class="w">     </span><span class="c1"># Se abilitato</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>gui-app-alpine<span class="w">   </span><span class="c1"># Se abilitato</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="c1"># Verifica container in esecuzione</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>podman<span class="w"> </span>ps
+</code></pre></div>
+<h3 id="52-configura-dns">5.2 Configura DNS</h3>
+<p>Aggiungi record DNS per tutti i servizi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a># Dashboard
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>hub.example.com        -&gt; IP_SERVER
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a># Admin Tools (VPN-only)
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>vault.example.com      -&gt; IP_SERVER
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>code.example.com       -&gt; IP_SERVER
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>semaphore.example.com  -&gt; IP_SERVER
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a># Applications
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>git.example.com        -&gt; IP_SERVER
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>n8n.example.com        -&gt; IP_SERVER
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>tasks.example.com      -&gt; IP_SERVER
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a># Infrastructure
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>traefik.example.com    -&gt; IP_SERVER
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>netbird.example.com    -&gt; IP_SERVER
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>auth.example.com       -&gt; IP_SERVER
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>s3.example.com         -&gt; IP_SERVER
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>console.s3.example.com -&gt; IP_SERVER
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a># Monitoring
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>grafana.example.com    -&gt; IP_SERVER
+<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>prometheus.example.com -&gt; IP_SERVER
+<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>
+<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a># GUI Apps (KasmVNC)
+<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>desktop.example.com    -&gt; IP_SERVER
+<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>arch.example.com       -&gt; IP_SERVER
+<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>alpine.example.com     -&gt; IP_SERVER
+</code></pre></div>
+<h3 id="53-configura-traefik">5.3 Configura Traefik</h3>
+<p>Assicurati che Traefik sia configurato per:</p>
+<ul>
+<li><strong>TLS/SSL</strong>: Certificati Let's Encrypt</li>
+<li><strong>Authelia Integration</strong>: Forward auth per servizi protetti</li>
+<li><strong>Label Discovery</strong>: Scoperta automatica servizi Podman</li>
+</ul>
+<h3 id="54-configura-authelia">5.4 Configura Authelia</h3>
+<ol>
+<li>Accedi al server</li>
+<li>Crea il file utenti:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Genera hash password</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>podman<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>authelia/authelia:latest<span class="w"> </span>authelia<span class="w"> </span>crypto<span class="w"> </span><span class="nb">hash</span><span class="w"> </span>generate<span class="w"> </span>argon2<span class="w"> </span>--password<span class="w"> </span><span class="s1">&#39;YOUR_PASSWORD&#39;</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Crea users_database.yml</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>~/authelia/users_database.yml<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="s">users:</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="s">  admin:</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="s">    displayname: &quot;Admin User&quot;</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="s">    password: &quot;HASH_FROM_ABOVE&quot;</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="s">    email: admin@example.com</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="s">    groups:</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="s">      - admins</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="s">      - users</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="s">EOF</span>
+</code></pre></div>
+<ol>
+<li>Riavvia Authelia:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>restart<span class="w"> </span>authelia
+</code></pre></div>
+<h3 id="55-configura-netbird">5.5 Configura Netbird</h3>
+<ol>
+<li>Accedi a <code>https://netbird.example.com</code></li>
+<li>Completa il setup iniziale</li>
+<li>Crea una setup key per i client</li>
+<li>Aggiorna <code>vault.yml</code> con la setup key generata</li>
+</ol>
+<h3 id="56-inizializza-minio">5.6 Inizializza MinIO</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Accedi a https://console.s3.example.com</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Usa le credenziali da vault_minio_server_access_key e vault_minio_server_secret_key</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Crea il bucket per Restic</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Nome bucket: restic-backups</span>
+</code></pre></div>
+<h3 id="57-test-backup">5.7 Test Backup</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Esegui manualmente il primo backup</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>start<span class="w"> </span>restic-backup.service
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Verifica lo stato</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>restic-backup.service
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Controlla i log</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>journalctl<span class="w"> </span>--user<span class="w"> </span>-u<span class="w"> </span>restic-backup.service<span class="w"> </span>-f
+</code></pre></div>
+<h3 id="58-configura-semaphore-opzionale">5.8 Configura Semaphore (Opzionale)</h3>
+<blockquote>
+<p>[!NOTE]
+Semaphore richiede accesso SSH all'host per eseguire playbook. Configura una chiave SSH dedicata per il container.</p>
+</blockquote>
+<ol>
+<li>
+<p>Genera una chiave SSH dedicata:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-f<span class="w"> </span>~/.ssh/semaphore_key<span class="w"> </span>-N<span class="w"> </span><span class="s2">&quot;&quot;</span>
+</code></pre></div></p>
+</li>
+<li>
+<p>Aggiungi la chiave pubblica a <code>~/.ssh/authorized_keys</code>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>cat<span class="w"> </span>~/.ssh/semaphore_key.pub<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.ssh/authorized_keys
+</code></pre></div></p>
+</li>
+<li>
+<p>Nella UI di Semaphore:</p>
+</li>
+<li>Crea un nuovo Key Store</li>
+<li>Incolla il contenuto di <code>~/.ssh/semaphore_key</code> (chiave privata)</li>
+<li>Crea un nuovo Inventory puntando a <code>localhost</code></li>
+<li>Crea un Repository puntando al progetto MASH</li>
+</ol>
+<h2 id="passo-6-accesso-ai-servizi">Passo 6: Accesso ai Servizi</h2>
+<h3 id="61-homepage-dashboard">6.1 Homepage Dashboard</h3>
+<ul>
+<li>URL: <code>https://hub.example.com</code></li>
+<li><strong>Pubblicamente accessibile</strong> - mostra tutti i servizi disponibili</li>
+</ul>
+<h3 id="62-semaphore-vpn-only">6.2 Semaphore (VPN-only)</h3>
+<ul>
+<li>URL: <code>https://semaphore.example.com</code></li>
+<li>Username: Da <code>vault_semaphore_admin_user</code></li>
+<li>Password: Da <code>vault_semaphore_admin_password</code></li>
+<li><strong>Accessibile solo via VPN Netbird</strong></li>
+</ul>
+<h3 id="63-vaultwarden-vpn-only">6.3 Vaultwarden (VPN-only)</h3>
+<ul>
+<li>URL: <code>https://vault.example.com</code></li>
+<li>Admin panel: <code>https://vault.example.com/admin</code></li>
+<li>Token: Da <code>vault_vaultwarden_admin_token</code></li>
+</ul>
+<h3 id="64-forgejo">6.4 Forgejo</h3>
+<ul>
+<li>URL: <code>https://git.example.com</code></li>
+<li>Completa il setup wizard al primo accesso</li>
+</ul>
+<h3 id="65-n8n">6.5 N8N</h3>
+<ul>
+<li>URL: <code>https://n8n.example.com</code></li>
+<li>Crea l'account owner al primo accesso</li>
+</ul>
+<h3 id="66-codium-server-vpn-only">6.6 Codium Server (VPN-only)</h3>
+<ul>
+<li>URL: <code>https://code.example.com</code></li>
+<li>Password: Da <code>vault_codium_server_password</code></li>
+</ul>
+<h3 id="67-vikunja">6.7 Vikunja</h3>
+<ul>
+<li>URL: <code>https://tasks.example.com</code></li>
+<li>Registra il primo utente</li>
+</ul>
+<h3 id="68-grafana">6.8 Grafana</h3>
+<ul>
+<li>URL: <code>https://grafana.example.com</code></li>
+<li>Username: <code>admin</code></li>
+<li>Password: Da <code>vault_grafana_admin_password</code></li>
+</ul>
+<p><strong>Configurazione Prometheus Data Source</strong>:
+1. Settings → Data Sources → Add data source
+2. Seleziona Prometheus
+3. URL: <code>http://localhost:9090</code>
+4. Save &amp; Test</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>Vedi <a href="../TROUBLESHOOTING/">TROUBLESHOOTING.md</a> per problemi comuni e soluzioni.</p>
+<h2 id="aggiornamenti">Aggiornamenti</h2>
+<p>Per aggiornare i servizi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Aggiorna le immagini nei defaults/main.yml di ogni ruolo</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># Poi ri-esegui il playbook</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>site.yml<span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<h2 id="backup-e-restore">Backup e Restore</h2>
+<h3 id="backup-manuale">Backup Manuale</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>ssh<span class="w"> </span>mash@your-server.example.com
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>start<span class="w"> </span>restic-backup.service
+</code></pre></div>
+<h3 id="restore">Restore</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Lista snapshot disponibili</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>podman<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--env-file<span class="w"> </span>~/restic/restic.env<span class="w"> </span>restic/restic<span class="w"> </span>snapshots
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Restore specifico snapshot</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>podman<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--env-file<span class="w"> </span>~/restic/restic.env<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">  </span>-v<span class="w"> </span>/home/mash/restore:/restore:z<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="w">  </span>restic/restic<span class="w"> </span>restore<span class="w"> </span>SNAPSHOT_ID<span class="w"> </span>--target<span class="w"> </span>/restore
+</code></pre></div>
+<h2 id="sicurezza">Sicurezza</h2>
+<ul>
+<li><strong>Cambia tutte le password di default</strong> nel vault</li>
+<li><strong>Abilita 2FA</strong> su Authelia per tutti gli utenti</li>
+<li><strong>Configura firewall</strong> per bloccare porte non necessarie</li>
+<li><strong>Monitora i log</strong> regolarmente via Grafana</li>
+<li><strong>Testa i backup</strong> periodicamente</li>
+</ul>
+<h2 id="supporto">Supporto</h2>
+<p>Per problemi o domande:
+- Apri un issue su GitHub
+- Consulta la documentazione ufficiale dei singoli servizi
+- Verifica i log: <code>journalctl --user -u SERVICE_NAME -f</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "toc.follow", "content.code.copy"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>
